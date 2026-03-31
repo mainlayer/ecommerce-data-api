@@ -1,56 +1,69 @@
 # ecommerce-data-api
-![CI](https://github.com/mainlayer/ecommerce-data-api/actions/workflows/ci.yml/badge.svg)
 
-E-commerce product catalog, price history tracking, and inventory levels for AI agents — billed per query via Mainlayer.
+E-commerce product catalog, price tracking, and inventory data sold to AI shopping agents per query via [Mainlayer](https://mainlayer.fr).
 
-## Install
+## Overview
 
-```bash
-pip install mainlayer httpx
-```
+Aggregated product data across major retailers: catalogs, 90-day price history, real-time inventory, and trend analysis. Pay-per-query for price intelligence.
 
-## Quickstart
+**API Docs:** https://ecommerce-data-api.example.com/docs
+
+## Pricing
+
+- `/products` — $0.01 per query
+- `/products/{id}/price-history` — $0.02 per product
+- `/inventory` — $0.01 per query
+- `/health` — FREE
+
+Supported categories: electronics, clothing, home, books, sports, toys, beauty, food, automotive, furniture
+
+## Agent Example: Price & Inventory Intelligence
 
 ```python
+from mainlayer import MainlayerClient
 import httpx
 
-response = httpx.get(
-    "https://your-api.com/products",
-    headers={"X-Mainlayer-Token": "your-token"},
-    params={"category": "electronics", "in_stock": "true"}
-)
-print(response.json())
+client = MainlayerClient(api_key="sk_test_...")
+token = client.get_access_token("ecommerce-data-api")
+
+# Search products ($0.01)
+products = httpx.get(
+    "https://ecommerce-data-api.example.com/products",
+    params={"category": "electronics", "min_price": 100, "max_price": 500},
+    headers={"X-Mainlayer-Token": token}
+).json()
+
+# Get price history for best match ($0.02)
+history = httpx.get(
+    f"https://ecommerce-data-api.example.com/products/{products[0]['id']}/price-history",
+    headers={"X-Mainlayer-Token": token}
+).json()
+print(f"Price trend: {history['trend']}")
 ```
 
 ## Endpoints
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/products` | List products (filter by category, brand, price, stock) |
-| `GET` | `/products/{id}/price-history` | 90-day price history with trend analysis |
-| `GET` | `/inventory` | Real-time inventory levels and availability |
-| `GET` | `/health` | Health check |
+| Method | Path | Cost | Description |
+|--------|------|------|-------------|
+| `GET` | `/products` | $0.01 | Search catalog (filter: `category`, `brand`, `price_min`, `price_max`, `in_stock`) |
+| `GET` | `/products/{id}/price-history` | $0.02 | 90-day price history + trend (up/down/stable) |
+| `GET` | `/inventory` | $0.01 | Real-time inventory levels by retailer |
+| `GET` | `/health` | FREE | Health check |
 
-All data endpoints require `X-Mainlayer-Token` header.
-
-## Running locally
+## Install & Run
 
 ```bash
+pip install mainlayer httpx
 pip install -e ".[dev]"
 uvicorn src.main:app --reload
-```
-
-## Running tests
-
-```bash
 pytest tests/
 ```
 
-## Environment variables
+## Environment Variables
 
-| Variable | Description |
-|----------|-------------|
-| `MAINLAYER_API_KEY` | Your Mainlayer API key |
-| `MAINLAYER_RESOURCE_ID` | The resource ID for this API |
+```
+MAINLAYER_API_KEY      # Your Mainlayer API key
+MAINLAYER_RESOURCE_ID  # Resource ID from dashboard
+```
 
-📚 [mainlayer.fr](https://mainlayer.fr)
+📚 [Mainlayer Docs](https://docs.mainlayer.fr) | [mainlayer.fr](https://mainlayer.fr)
