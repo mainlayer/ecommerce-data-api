@@ -154,7 +154,7 @@ class PaymentRequired(BaseModel):
     message: str
     endpoint: str
     cost_usd: float
-    billing_url: str = "https://api.mainlayer.xyz/billing"
+    billing_url: str = "https://api.mainlayer.fr/billing"
 
 
 class ErrorResponse(BaseModel):
